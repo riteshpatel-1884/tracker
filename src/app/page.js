@@ -6,7 +6,6 @@ const STATUSES = ["Applied", "Interview", "Offer", "Rejected"];
 const THEME_KEY = "job-tracker-theme";
 const TZ = "Asia/Kolkata";
 
-// Current date + time in IST, formatted for <input type="datetime-local">
 const nowIST = () =>
   new Date()
     .toLocaleString("sv-SE", { timeZone: TZ })
