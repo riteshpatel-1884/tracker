@@ -6,6 +6,7 @@ const STATUSES = ["Applied", "Interview", "Offer", "Rejected"];
 const THEME_KEY = "job-tracker-theme";
 const TZ = "Asia/Kolkata";
 
+// Current date + time in IST, formatted for <input type="datetime-local">
 const nowIST = () =>
   new Date()
     .toLocaleString("sv-SE", { timeZone: TZ })
@@ -72,7 +73,9 @@ export default function Home() {
 
   const [form, setForm] = useState(emptyForm);
   const [filter, setFilter] = useState("All");
-  const [search, setSearch] = useState("");
+  const [query, setQuery] = useState("");
+  const [fromDate, setFromDate] = useState("");
+  const [toDate, setToDate] = useState("");
   const [sort, setSort] = useState("newest");
 
   const [showLogin, setShowLogin] = useState(false);
@@ -198,27 +201,30 @@ export default function Home() {
     });
   };
 
-  // Search: every word you type must match somewhere in the application
-  const terms = search.toLowerCase().split(/\s+/).filter(Boolean);
-  const matchesSearch = (j) => {
-    if (terms.length === 0) return true;
-    const hay = [j.company, j.role, j.status, j.email, j.link, j.jd]
-      .join(" ")
-      .toLowerCase();
-    return terms.every((t) => hay.includes(t));
+  // Search + date range apply first; the status pills then narrow things down further
+  const needle = query.trim().toLowerCase();
+  const matchesSearch = (j) =>
+    !needle ||
+    [j.company, j.role, j.email, j.jd, j.link].some((v) =>
+      (v || "").toLowerCase().includes(needle)
+    );
+  const matchesDates = (j) => {
+    const d = (j.date || "").slice(0, 10);
+    if (fromDate && (!d || d < fromDate)) return false;
+    if (toDate && (!d || d > toDate)) return false;
+    return true;
   };
+  const searched = jobs.filter((j) => matchesSearch(j) && matchesDates(j));
 
-  const searched = jobs.filter(matchesSearch);
-  // Pill counts follow the search, stat cards always show overall totals
-  const count = (s) => jobs.filter((j) => j.status === s).length;
-  const pillCount = (s) =>
-    s === "All" ? searched.length : searched.filter((j) => j.status === s).length;
+  const count = (s) => searched.filter((j) => j.status === s).length;
 
   const sorters = {
     newest: (a, b) => (b.date || "").localeCompare(a.date || ""),
     oldest: (a, b) => (a.date || "").localeCompare(b.date || ""),
-    company: (a, b) => a.company.localeCompare(b.company, undefined, { sensitivity: "base" }),
-    status: (a, b) => STATUSES.indexOf(a.status) - STATUSES.indexOf(b.status),
+    company: (a, b) => a.company.localeCompare(b.company),
+    status: (a, b) =>
+      STATUSES.indexOf(a.status) - STATUSES.indexOf(b.status) ||
+      (b.date || "").localeCompare(a.date || ""),
   };
 
   const visible = (filter === "All"
@@ -228,10 +234,14 @@ export default function Home() {
     .slice()
     .sort(sorters[sort]);
 
-  const hasActiveFilters = search.trim() !== "" || filter !== "All";
+  const hasActiveFilters =
+    needle || fromDate || toDate || filter !== "All" || sort !== "newest";
   const clearFilters = () => {
-    setSearch("");
+    setQuery("");
+    setFromDate("");
+    setToDate("");
     setFilter("All");
+    setSort("newest");
   };
 
   return (
@@ -295,7 +305,7 @@ export default function Home() {
         {STATUSES.map((s) => (
           <div className="jt-stat" key={s}>
             <span className={`jt-stat-num jt-num-${s.toLowerCase()}`}>
-              {count(s)}
+              {jobs.filter((j) => j.status === s).length}
             </span>
             <span className="jt-stat-label">{s}</span>
           </div>
@@ -393,33 +403,39 @@ export default function Home() {
         <div className="jt-search">
           <input
             type="search"
-            placeholder="Search company, role, email, job description…"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search company, role, email or job description…"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
             aria-label="Search applications"
           />
-          {search && (
-            <button
-              type="button"
-              className="jt-search-clear"
-              onClick={() => setSearch("")}
-              aria-label="Clear search"
-            >
-              ×
-            </button>
-          )}
         </div>
-        <select
-          className="jt-sort"
-          value={sort}
-          onChange={(e) => setSort(e.target.value)}
-          aria-label="Sort applications"
-        >
-          <option value="newest">Newest first</option>
-          <option value="oldest">Oldest first</option>
-          <option value="company">Company A–Z</option>
-          <option value="status">By status</option>
-        </select>
+        <label className="jt-toolbar-field">
+          <span>From</span>
+          <input
+            type="date"
+            value={fromDate}
+            max={toDate || undefined}
+            onChange={(e) => setFromDate(e.target.value)}
+          />
+        </label>
+        <label className="jt-toolbar-field">
+          <span>To</span>
+          <input
+            type="date"
+            value={toDate}
+            min={fromDate || undefined}
+            onChange={(e) => setToDate(e.target.value)}
+          />
+        </label>
+        <label className="jt-toolbar-field">
+          <span>Sort</span>
+          <select value={sort} onChange={(e) => setSort(e.target.value)}>
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+            <option value="company">Company A–Z</option>
+            <option value="status">Status</option>
+          </select>
+        </label>
       </div>
 
       <div className="jt-filters">
@@ -431,7 +447,9 @@ export default function Home() {
             className={filter === s ? "jt-active-filter" : ""}
           >
             {s}
-            <span className="jt-pill-count">{pillCount(s)}</span>
+            <span className="jt-pill-count">
+              {s === "All" ? searched.length : count(s)}
+            </span>
           </button>
         ))}
         {hasActiveFilters && (
@@ -443,7 +461,8 @@ export default function Home() {
 
       {loaded && jobs.length > 0 && (
         <p className="jt-result-count" aria-live="polite">
-          Showing {visible.length} of {jobs.length}
+          Showing {visible.length} of {jobs.length}{" "}
+          {jobs.length === 1 ? "application" : "applications"}
         </p>
       )}
 
@@ -455,11 +474,7 @@ export default function Home() {
             ? isAdmin
               ? "No applications yet. Add your first one above."
               : "No applications yet."
-            : search.trim()
-              ? `No applications match "${search.trim()}"${
-                  filter !== "All" ? ` with status "${filter}"` : ""
-                }.`
-              : `No applications with status "${filter}".`}
+            : "No applications match your search or filters."}
         </div>
       ) : (
         <div className="jt-table-scroll">
