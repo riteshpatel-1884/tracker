@@ -64,13 +64,6 @@ const emptyForm = {
 // Only allow normal web links in href
 const isWebLink = (v) => /^https?:\/\//i.test(v || "");
 
-// Stable avatar hue from the company name
-const hueOf = (s) => {
-  let h = 0;
-  for (const c of s || "") h = (h * 31 + c.charCodeAt(0)) % 360;
-  return h;
-};
-
 export default function Home() {
   const [jobs, setJobs] = useState([]);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -261,26 +254,16 @@ export default function Home() {
 
   return (
     <main className="jt-main">
-      {/* Top bar */}
       <header className="jt-header">
-        <div className="jt-brand">
-          <span className="jt-logo" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="3" y="7" width="18" height="13" rx="3" />
-              <path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2" />
-              <path d="M3 13h18" />
-            </svg>
-          </span>
-          <div>
-            <h1 className="jt-title">Job Tracker</h1>
-            <p className="jt-sub">Every application, one clear view.</p>
-          </div>
+        <div>
+          <h1 className="jt-title">Job Tracker</h1>
+          <p className="jt-sub">
+            {jobs.length} {jobs.length === 1 ? "application" : "applications"}
+            {jobs.length > 0 && <> · {interviewRate}% reached interview or offer</>}
+          </p>
         </div>
         <div className="jt-header-actions">
-          <span className={`jt-badge ${isAdmin ? "jt-badge-admin" : ""}`}>
-            <i className="jt-dot" />
-            {isAdmin ? "Admin" : "View only"}
-          </span>
+          <span className="jt-badge">{isAdmin ? "Admin" : "View only"}</span>
           {isAdmin ? (
             <button type="button" className="jt-ghost" onClick={logout}>
               Log out
@@ -296,12 +279,11 @@ export default function Home() {
           )}
           <button
             type="button"
-            className="jt-icon-btn"
+            className="jt-ghost"
             onClick={toggleTheme}
             aria-label="Toggle light and dark theme"
-            title={theme === "dark" ? "Switch to light" : "Switch to dark"}
           >
-            {theme === "dark" ? "☀" : "☾"}
+            {theme === "dark" ? "Light" : "Dark"}
           </button>
         </div>
       </header>
@@ -309,7 +291,7 @@ export default function Home() {
       {error && <div className="jt-error" role="alert">{error}</div>}
 
       {!isAdmin && showLogin && (
-        <form className="jt-card jt-login" onSubmit={login}>
+        <form className="jt-login" onSubmit={login}>
           <input
             type="password"
             placeholder="Admin password"
@@ -324,61 +306,49 @@ export default function Home() {
         </form>
       )}
 
-      {/* Overview */}
-      <section className="jt-overview">
-        <div className="jt-hero-stat">
-          <span className="jt-stat-label">Total applications</span>
-          <span className="jt-hero-num">{jobs.length}</span>
-          <span className="jt-hero-note">
-            {jobs.length ? `${interviewRate}% reached interview or offer` : "Nothing tracked yet"}
-          </span>
-          <div className="jt-pipeline" aria-hidden="true">
-            {STATUSES.map((s) => (
-              <span
-                key={s}
-                className={`jt-seg jt-seg-${s.toLowerCase()}`}
-                style={{ flexGrow: total(s) }}
-              />
-            ))}
-          </div>
+      <section className="jt-stats">
+        <div className="jt-stat">
+          <span className="jt-stat-num">{jobs.length}</span>
+          <span className="jt-stat-label">Total</span>
         </div>
         {STATUSES.map((s) => (
           <div className="jt-stat" key={s}>
-            <span className={`jt-stat-chip jt-status-${s.toLowerCase()}`}>{s}</span>
             <span className="jt-stat-num">{total(s)}</span>
+            <span className="jt-stat-label">
+              <i className={`jt-mark jt-mark-${s.toLowerCase()}`} />
+              {s}
+            </span>
           </div>
         ))}
       </section>
 
-      {/* Add form */}
       {isAdmin && (
         <section className="jt-add">
           {!showForm ? (
             <button
               type="button"
-              className="jt-primary jt-add-btn"
+              className="jt-primary"
               onClick={() => setShowForm(true)}
             >
-              <span aria-hidden="true">＋</span> New application
+              + New application
             </button>
           ) : (
-            <form className="jt-card jt-form" onSubmit={addJob}>
+            <form className="jt-form" onSubmit={addJob}>
               <div className="jt-form-head jt-full">
                 <h2 className="jt-card-title">New application</h2>
                 <button
                   type="button"
-                  className="jt-icon-btn"
-                  aria-label="Close form"
+                  className="jt-link-btn"
                   onClick={() => setShowForm(false)}
                 >
-                  ✕
+                  Cancel
                 </button>
               </div>
               <label className="jt-field">
                 <span>Company</span>
                 <input
                   name="company"
-                  placeholder="e.g. Google"
+                  placeholder="Google"
                   value={form.company}
                   onChange={handleChange}
                   required
@@ -389,7 +359,7 @@ export default function Home() {
                 <span>Role</span>
                 <input
                   name="role"
-                  placeholder="e.g. Frontend Developer"
+                  placeholder="Frontend Developer"
                   value={form.role}
                   onChange={handleChange}
                   required
@@ -419,7 +389,7 @@ export default function Home() {
                   type="text"
                   inputMode="url"
                   name="link"
-                  placeholder="https://company.com/careers/123"
+                  placeholder="company.com/careers/123"
                   value={form.link}
                   onChange={handleChange}
                 />
@@ -438,7 +408,7 @@ export default function Home() {
                 <span>Job description</span>
                 <textarea
                   name="jd"
-                  placeholder="Paste the job description here. Expand any card later to read it."
+                  placeholder="Paste the job description. Open any row later to read it."
                   value={form.jd}
                   onChange={handleChange}
                   rows={4}
@@ -446,7 +416,7 @@ export default function Home() {
               </label>
               <div className="jt-form-actions jt-full">
                 <button type="submit" className="jt-primary" disabled={busy}>
-                  Save application
+                  Save
                 </button>
                 <button
                   type="button"
@@ -461,13 +431,11 @@ export default function Home() {
         </section>
       )}
 
-      {/* Search + filters */}
       <div className="jt-toolbar">
         <div className="jt-search">
-          <span className="jt-search-icon" aria-hidden="true">⌕</span>
           <input
             type="search"
-            placeholder="Search company, role, email or job description…"
+            placeholder="Search company, role, email or description"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             aria-label="Search applications"
@@ -494,8 +462,8 @@ export default function Home() {
         <label className="jt-toolbar-field">
           <span>Sort</span>
           <select value={sort} onChange={(e) => setSort(e.target.value)}>
-            <option value="newest">Newest first</option>
-            <option value="oldest">Oldest first</option>
+            <option value="newest">Newest</option>
+            <option value="oldest">Oldest</option>
             <option value="company">Company A–Z</option>
             <option value="status">Status</option>
           </select>
@@ -520,23 +488,15 @@ export default function Home() {
         ))}
         {hasActiveFilters && (
           <button type="button" className="jt-clear" onClick={clearFilters}>
-            Clear filters
+            Clear
           </button>
         )}
       </div>
 
-      {loaded && jobs.length > 0 && (
-        <p className="jt-result-count" aria-live="polite">
-          Showing {visible.length} of {jobs.length}{" "}
-          {jobs.length === 1 ? "application" : "applications"}
-        </p>
-      )}
-
-      {/* List */}
       {!loaded ? (
-        <div className="jt-card jt-empty">Loading applications…</div>
+        <div className="jt-empty">Loading…</div>
       ) : visible.length === 0 ? (
-        <div className="jt-card jt-empty">
+        <div className="jt-empty">
           {jobs.length === 0
             ? isAdmin
               ? "No applications yet. Add your first one above."
@@ -545,32 +505,20 @@ export default function Home() {
         </div>
       ) : (
         <ul className="jt-list">
-          {visible.map((job) => {
+          {visible.map((job, idx) => {
             const expanded = open === job.id;
             const hasJd = job.jd && job.jd.trim();
             return (
-              <li
-                key={job.id}
-                className={`jt-job jt-edge-${job.status.toLowerCase()}`}
-              >
+              <li key={job.id} className="jt-job">
                 <div className="jt-job-row">
-                  <span
-                    className="jt-avatar"
-                    style={{
-                      "--h": hueOf(job.company),
-                    }}
-                  >
-                    {job.company.trim().charAt(0).toUpperCase()}
-                  </span>
+                  <span className="jt-idx">{String(idx + 1).padStart(2, "0")}</span>
 
                   <div className="jt-job-main">
-                    <h3 className="jt-job-role">{job.role}</h3>
-                    <p className="jt-job-company">
-                      {job.company}
-                      <span className="jt-sep">·</span>
-                      <span className="jt-date">{formatIST(job.date)}</span>
-                    </p>
+                    <h3 className="jt-job-role">{job.company}</h3>
+                    <p className="jt-job-company">{job.role}</p>
                   </div>
+
+                  <span className="jt-date">{formatIST(job.date)}</span>
 
                   <div className="jt-job-links">
                     {isWebLink(job.link) && (
@@ -579,12 +527,15 @@ export default function Home() {
                       </a>
                     )}
                     {job.email && <a href={`mailto:${job.email}`}>{job.email}</a>}
+                    {!isWebLink(job.link) && !job.email && (
+                      <span className="jt-none">—</span>
+                    )}
                   </div>
 
                   <div className="jt-job-actions">
                     {isAdmin ? (
                       <select
-                        className={`jt-status jt-status-${job.status.toLowerCase()}`}
+                        className="jt-status"
                         value={job.status}
                         disabled={busy}
                         onChange={(e) => updateStatus(job.id, e.target.value)}
@@ -595,26 +546,23 @@ export default function Home() {
                         ))}
                       </select>
                     ) : (
-                      <span
-                        className={`jt-status jt-status-static jt-status-${job.status.toLowerCase()}`}
-                      >
+                      <span className="jt-status-static">
+                        <i className={`jt-mark jt-mark-${job.status.toLowerCase()}`} />
                         {job.status}
                       </span>
                     )}
                     <button
                       type="button"
-                      className="jt-icon-btn jt-small"
+                      className="jt-link-btn"
                       aria-expanded={expanded}
-                      aria-label="Toggle job description"
-                      title="Job description"
                       onClick={() => setOpen(expanded ? null : job.id)}
                     >
-                      {expanded ? "▴" : "▾"}
+                      {expanded ? "Hide JD" : "View JD"}
                     </button>
                     {isAdmin && (
                       <button
                         type="button"
-                        className="jt-delete"
+                        className="jt-link-btn jt-delete"
                         disabled={busy}
                         onClick={() => deleteJob(job)}
                         aria-label={`Delete ${job.role} at ${job.company}`}
@@ -627,7 +575,6 @@ export default function Home() {
 
                 {expanded && (
                   <div className="jt-jd">
-                    <span className="jt-jd-label">Job description</span>
                     <div className="jt-jd-body">
                       {hasJd ? job.jd : "No job description saved."}
                     </div>
