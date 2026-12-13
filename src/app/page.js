@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Charts from "./components/Charts";
 
 const STATUSES = ["Applied", "Interview", "Offer", "Rejected"];
 const THEME_KEY = "job-tracker-theme";
@@ -322,6 +323,8 @@ export default function Home() {
         ))}
       </section>
 
+      {loaded && <Charts jobs={jobs} />}
+
       {isAdmin && (
         <section className="jt-add">
           {!showForm ? (
@@ -434,12 +437,13 @@ export default function Home() {
       <div className="jt-toolbar">
         <div className="jt-search">
           <input
-            type="search"
-            placeholder="Search company, role, email or description"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            aria-label="Search applications"
-          />
+  type="search"
+  placeholder="Search company, role, email or description"
+  value={query}
+  onChange={(e) => setQuery(e.target.value)}
+  aria-label="Search applications"
+  suppressHydrationWarning
+/>
         </div>
         <label className="jt-toolbar-field">
           <span>From</span>

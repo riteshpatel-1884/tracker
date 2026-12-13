@@ -558,3 +558,386 @@ html[data-theme] body {
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== Insights: charts =====
+   Chart colours. Offer = solid, Interview = dark grey, Applied = light grey,
+   Rejected = hatched (same idea as the status marks in the list). */
+:root,
+html[data-theme="light"] {
+  --jt-c-applied: #a3a3a3;
+  --jt-c-interview: #525252;
+  --jt-c-offer: #0a0a0a;
+  --jt-c-rejected: #e5e5e5;
+}
+
+html[data-theme="dark"] {
+  --jt-c-applied: #737373;
+  --jt-c-interview: #b5b5b5;
+  --jt-c-offer: #fafafa;
+  --jt-c-rejected: #262626;
+}
+
+.jt-insights {
+  padding-top: 32px;
+}
+
+.jt-insights-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.jt-section-title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.jt-insights-controls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* Range switcher */
+.jt-seg {
+  display: inline-flex;
+  border: 1px solid var(--jt-line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.jt-seg button {
+  padding: 6px 12px;
+  border: 0;
+  border-left: 1px solid var(--jt-line);
+  background: transparent;
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.jt-seg button:first-child {
+  border-left: 0;
+}
+
+.jt-seg button:hover {
+  background: var(--jt-hover);
+}
+
+.jt-seg button.jt-seg-active {
+  background: var(--jt-fg);
+  color: var(--jt-on-fg);
+}
+
+/* Quick stats */
+.jt-kpis {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  border: 1px solid var(--jt-line);
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+
+.jt-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 18px;
+  border-left: 1px solid var(--jt-line);
+  min-width: 0;
+}
+
+.jt-kpi:first-child {
+  border-left: 0;
+}
+
+.jt-kpi-label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--jt-muted);
+  white-space: nowrap;
+}
+
+.jt-kpi-num {
+  font-size: 1.9rem;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.jt-kpi-sub {
+  font-size: 0.78rem;
+  color: var(--jt-muted);
+}
+
+/* Chart cards */
+.jt-chart-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.jt-chart {
+  min-width: 0;
+  padding: 18px 20px 14px;
+  border: 1px solid var(--jt-line);
+  border-radius: 8px;
+}
+
+.jt-chart-wide {
+  grid-column: 1 / -1;
+}
+
+.jt-chart-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  min-height: 1.4em;
+}
+
+.jt-chart-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.jt-chart-readout {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.75rem;
+  color: var(--jt-muted);
+}
+
+.jt-chart-body {
+  width: 100%;
+  min-height: 200px;
+}
+
+.jt-chart-body svg {
+  display: block;
+  overflow: visible;
+  touch-action: pan-y;
+}
+
+/* SVG parts */
+.jt-grid {
+  stroke: var(--jt-line);
+  stroke-width: 1;
+}
+
+.jt-axis {
+  fill: var(--jt-muted);
+  font-size: 10.5px;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+.jt-bar-num {
+  fill: var(--jt-fg);
+  font-size: 12px;
+  font-weight: 600;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+.jt-avg-line {
+  stroke: var(--jt-muted);
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+}
+
+.jt-line {
+  fill: none;
+  stroke: var(--jt-fg);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.jt-dot {
+  fill: var(--jt-bg);
+  stroke: var(--jt-fg);
+  stroke-width: 2;
+}
+
+/* Donut */
+.jt-donut-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  flex-wrap: wrap;
+  padding: 8px 0 12px;
+}
+
+.jt-donut {
+  width: 190px;
+  height: 190px;
+  flex-shrink: 0;
+}
+
+.jt-donut circle {
+  cursor: pointer;
+}
+
+.jt-donut-num {
+  fill: var(--jt-fg);
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+
+.jt-donut-label {
+  fill: var(--jt-muted);
+  font-size: 11px;
+}
+
+.jt-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 170px;
+}
+
+.jt-legend li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  font-size: 0.88rem;
+}
+
+.jt-legend li.jt-legend-active {
+  background: var(--jt-hover);
+}
+
+.jt-legend-name {
+  flex: 1;
+}
+
+.jt-legend-val {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.jt-legend-val small,
+.jt-funnel-val small {
+  font-weight: 400;
+  color: var(--jt-muted);
+  font-size: 0.78rem;
+  margin-left: 4px;
+}
+
+.jt-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.jt-swatch-applied {
+  background: var(--jt-c-applied);
+}
+
+.jt-swatch-interview {
+  background: var(--jt-c-interview);
+}
+
+.jt-swatch-offer {
+  background: var(--jt-c-offer);
+}
+
+.jt-swatch-rejected {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--jt-c-rejected) 0 3px,
+    var(--jt-muted) 3px 5px
+  );
+}
+
+/* Funnel */
+.jt-funnel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px 0 8px;
+}
+
+.jt-funnel-row {
+  display: grid;
+  grid-template-columns: 128px minmax(0, 1fr) 84px;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.85rem;
+}
+
+.jt-funnel-track {
+  height: 26px;
+  border-radius: 4px;
+  background: var(--jt-soft);
+  overflow: hidden;
+}
+
+.jt-funnel-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.3s ease;
+}
+
+.jt-funnel-val {
+  text-align: right;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.jt-funnel-note {
+  margin: 6px 0 0;
+  font-size: 0.8rem;
+  color: var(--jt-muted);
+}
+
+/* Responsive */
+@media (max-width: 860px) {
+  .jt-kpis {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .jt-kpi:nth-child(4) {
+    border-left: 0;
+  }
+  .jt-kpi:nth-child(n + 4) {
+    border-top: 1px solid var(--jt-line);
+  }
+  .jt-chart-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .jt-kpis {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .jt-kpi:nth-child(odd) {
+    border-left: 0;
+  }
+  .jt-kpi:nth-child(4) {
+    border-left: 1px solid var(--jt-line);
+  }
+  .jt-kpi:nth-child(n + 3) {
+    border-top: 1px solid var(--jt-line);
+  }
+  .jt-funnel-row {
+    grid-template-columns: 96px minmax(0, 1fr) 72px;
+  }
+}
